@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemasukan Pengeluaran Big Country Kost</title>
+<style>
+:root{
+  --navy:#1f3a5f; --navy-2:#2c4f7c; --paper:#f6f7fa; --card:#ffffff; --line:#d5dbe6;
+  --ink:#1b2433; --muted:#5d6a80; --tint:#e8edf6; --ok:#17794d; --warn:#b4540a; --bad:#b3261e;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:18px 20px 0}
+header h1{margin:0 0 2px;font-size:1.35rem;letter-spacing:.2px}
+header p{margin:0 0 14px;color:#c4d1e6;font-size:.9rem}
+.bar{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#c4d1e6;padding:10px 16px;font-size:.95rem;cursor:pointer;border-radius:8px 8px 0 0}
+nav button.on{background:var(--paper);color:var(--navy);font-weight:600}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7aa5e6;outline-offset:2px}
+.yr{display:flex;align-items:center;gap:8px;padding-bottom:10px;color:#c4d1e6;font-size:.9rem}
+.yr select{padding:6px 10px;border-radius:6px;border:0}
+main{max-width:1100px;margin:0 auto;padding:20px}
+section{display:none}section.on{display:block}
+h2{font-size:1.1rem;margin:26px 0 10px;color:var(--navy)}
+h2:first-child{margin-top:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat small{color:var(--muted);display:block;margin-bottom:4px}
+.stat b{font-size:1.3rem;color:var(--navy)}
+.stat.ops{border-left:5px solid var(--warn)} .stat.net{border-left:5px solid var(--ok)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+form.f{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}
+label{display:block;font-size:.85rem;color:var(--muted)}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff;color:var(--ink);margin-top:3px}
+button.btn{background:var(--navy);color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;cursor:pointer}
+button.btn:hover{background:var(--navy-2)}
+button.btn.alt{background:var(--tint);color:var(--navy)}
+button.btn.wa{background:#1a8f4c}
+button.btn.sm{padding:5px 10px;font-size:.85rem}
+button.btn.del{background:#fbe9e7;color:var(--bad)}
+.info{background:var(--tint);border-radius:8px;padding:10px 12px;font-size:.9rem;grid-column:1/-1}
+.info.err{background:#fbe9e7;color:var(--bad)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:.92rem;white-space:nowrap}
+th{background:var(--tint);color:var(--navy);font-weight:600}
+td.r,th.r{text-align:right}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.78rem;background:var(--tint);color:var(--navy)}
+.tag.lunas{background:#dff3e8;color:var(--ok)} .tag.dp{background:#fdecd8;color:var(--warn)}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.modal{position:fixed;inset:0;background:rgba(15,25,45,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:10}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:12px;padding:16px;max-width:900px;width:100%}
+.modal canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+.note{color:var(--muted);font-size:.85rem;margin-top:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:20}
+@media print{body *{visibility:hidden}#printzone,#printzone *{visibility:visible}#printzone{position:absolute;inset:0}}
+@media (prefers-reduced-motion:no-preference){.toast{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pemasukan Pengeluaran Big Country Kost</h1>
+  <p>Catat pembayaran kamar, pisahkan biaya operasional otomatis, kirim kuitansi lewat WhatsApp.</p>
+  <div class="bar">
+    <nav id="nav">
+      <button data-t="ringkasan" class="on">Ringkasan</button>
+      <button data-t="bayar">Pembayaran</button>
+      <button data-t="keluar">Pengeluaran</button>
+      <button data-t="atur">Tarif &amp; Pengaturan</button>
+    </nav>
+    <div class="yr"><label for="yearSel" style="color:inherit">Tahun sewa</label><select id="yearSel"></select></div>
+  </div>
+</header>
+
+<main>
+<!-- RINGKASAN -->
+<section id="ringkasan" class="on">
+  <h2>Ringkasan tahun <span class="yl"></span></h2>
+  <div class="grid" id="stats"></div>
+  <h2>Status tiap kamar</h2>
+  <div class="tw"><table><thead><tr><th>Kamar</th><th>Tipe</th><th>Penghuni</th><th class="r">Tarif</th><th class="r">Sudah dibayar</th><th class="r">Sisa</th><th>Status</th></tr></thead><tbody id="rooms"></tbody></table></div>
+</section>
+
+<!-- PEMBAYARAN -->
+<section id="bayar">
+  <h2>Catat pembayaran</h2>
+  <div class="panel">
+    <form class="f" id="payForm">
+      <label>Nama penghuni<input id="pName" required placeholder="Nama lengkap"></label>
+      <label>No. WhatsApp<input id="pWa" inputmode="tel" required placeholder="08123456789"></label>
+      <label>No. kamar<input id="pRoom" required placeholder="mis. 3"></label>
+      <label>Tipe kamar<select id="pType"><option value="kipas">Kipas</option><option value="ac">AC</option></select></label>
+      <label>Tahun sewa<input id="pYear" type="number" required></label>
+      <label>Jenis pembayaran<select id="pKind"><option value="DP">DP (uang muka)</option><option value="Pelunasan">Pelunasan</option></select></label>
+      <label>Jumlah dibayar (Rp)<input id="pAmt" type="number" min="1" step="1000" required></label>
+      <label>Tanggal<input id="pDate" type="date" required></label>
+      <div class="info" id="pInfo"></div>
+      <div><button class="btn" type="submit">Simpan &amp; buat kuitansi</button></div>
+    </form>
+  </div>
+  <h2>Riwayat pembayaran</h2>
+  <div class="tw"><table><thead><tr><th>Tanggal</th><th>No. kuitansi</th><th>Penghuni</th><th>Kamar</th><th>Jenis</th><th class="r">Dibayar</th><th class="r">Ops (<span class="pc"></span>%)</th><th class="r">Bersih</th><th></th></tr></thead><tbody id="payRows"></tbody></table></div>
+</section>
+
+<!-- PENGELUARAN -->
+<section id="keluar">
+  <h2>Catat pengeluaran operasional</h2>
+  <div class="panel">
+    <form class="f" id="expForm">
+      <label>Tanggal<input id="eDate" type="date" required></label>
+      <label>Keterangan<input id="eDesc" required placeholder="mis. Listrik, air, perbaikan"></label>
+      <label>Jumlah (Rp)<input id="eAmt" type="number" min="1" step="500" required></label>
+      <div><button class="btn" type="submit">Simpan pengeluaran</button></div>
+    </form>
+    <p class="note">Pengeluaran dipotong dari dana operasional (<span class="pc"></span>% dari pemasukan), bukan dari pemasukan bersih Anda.</p>
+  </div>
+  <h2>Riwayat pengeluaran</h2>
+  <div class="tw"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="r">Jumlah</th><th></th></tr></thead><tbody id="expRows"></tbody></table></div>
+</section>
+
+<!-- PENGATURAN -->
+<section id="atur">
+  <h2>Tarif sewa per tahun</h2>
+  <div class="panel">
+    <form class="f" id="tarifForm">
+      <label>Tahun<input id="tYear" type="number" required></label>
+      <label>Tarif kamar kipas (Rp)<input id="tKipas" type="number" min="0" step="1000" required></label>
+      <label>Tarif kamar AC (Rp)<input id="tAc" type="number" min="0" step="1000" required></label>
+      <div><button class="btn" type="submit">Simpan tarif</button></div>
+    </form>
+  </div>
+  <div class="tw" style="margin-top:12px"><table style="min-width:420px"><thead><tr><th>Tahun</th><th class="r">Kipas</th><th class="r">AC</th><th></th></tr></thead><tbody id="tarifRows"></tbody></table></div>
+
+  <h2>Pengaturan kuitansi &amp; biaya</h2>
+  <div class="panel">
+    <form class="f" id="setForm">
+      <label>Nama kost<input id="sKost" required></label>
+      <label>Kota (di kuitansi)<input id="sCity" required></label>
+      <label>Nama pemilik / pengelola<input id="sOwner" required></label>
+      <label>Potongan biaya operasional (%)<input id="sPct" type="number" min="0" max="100" step="0.5" required></label>
+      <label>Tanda tangan (gambar PNG/JPG)<input id="sSign" type="file" accept="image/*"></label>
+      <div><button class="btn" type="submit">Simpan pengaturan</button></div>
+      <div class="info" id="signInfo"></div>
+    </form>
+  </div>
+
+  <h2>Cadangan data</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Data tersimpan di browser perangkat ini. Unduh cadangan secara berkala, atau pakai untuk memindahkan data ke perangkat lain.</p>
+    <div class="row">
+      <button class="btn alt" id="btnExport" type="button">Unduh cadangan (.json)</button>
+      <label class="btn alt" style="margin:0;cursor:pointer;color:var(--navy)">Pulihkan dari file<input id="btnImport" type="file" accept=".json" style="display:none"></label>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="box">
+  <div id="printzone"><canvas id="cv" width="1300" height="760"></canvas></div>
+  <div class="row">
+    <button class="btn wa" id="btnWa" type="button">Kirim lewat WhatsApp</button>
+    <button class="btn alt" id="btnDl" type="button">Unduh gambar</button>
+    <button class="btn alt" id="btnPrint" type="button">Cetak</button>
+    <button class="btn alt" id="btnClose" type="button">Tutup</button>
+  </div>
+  <p class="note" id="waNote"></p>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const KEY="bigcountry_kost_v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const fmtDate=s=>{const [y,m,d]=s.split("-").map(Number);return d+" "+BULAN[m-1]+" "+y};
+const TIPE={kipas:"Kipas",ac:"AC"};
+
+let db=load();
+function defaults(){return{settings:{kost:"Kost Big Country",city:"Singaraja",owner:"Gede Satya Prawira Negara",pct:30,sign:""},tarif:{"2027":{kipas:4500000,ac:0}},payments:[],expenses:[],year:2027}}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.settings)return Object.assign(defaults(),r)}catch(e){}return defaults()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast("Gagal menyimpan: penyimpanan browser penuh atau diblokir")}}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2800)}
+
+/* ---------- helpers ---------- */
+const tarifOf=(year,type)=>{const t=db.tarif[year];return t?Number(t[type]||0):0};
+const pct=()=>Number(db.settings.pct)/100;
+const roomKey=p=>p.room.toLowerCase()+"|"+p.year;
+function paidBefore(p){return db.payments.filter(x=>roomKey(x)===roomKey(p)&&x.id<p.id).reduce((s,x)=>s+x.amount,0)}
+function paidTotal(room,year){return db.payments.filter(x=>x.room.toLowerCase()===room.toLowerCase()&&x.year===year).reduce((s,x)=>s+x.amount,0)}
+function receiptNo(p){
+  const code=p.kind==="DP"?"DP":"PL";
+  const d=p.date.slice(0,7);
+  const n=db.payments.filter(x=>x.kind===p.kind&&x.date.slice(0,7)===d&&x.id<=p.id).length;
+  return "KW/"+code+"/"+p.date.slice(0,4)+"/"+p.date.slice(5,7)+"/"+String(n).padStart(3,"0");
+}
+function terbilang(n){
+  const s=["","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh","sebelas"];
+  n=Math.floor(n);if(n===0)return"nol";
+  const t=n=>{
+    if(n<12)return s[n];
+    if(n<20)return t(n-10)+" belas";
+    if(n<100)return s[Math.floor(n/10)]+" puluh"+(n%10?" "+s[n%10]:"");
+    if(n<200)return"seratus"+(n>100?" "+t(n-100):"");
+    if(n<1e3)return s[Math.floor(n/100)]+" ratus"+(n%100?" "+t(n%100):"");
+    if(n<2e3)return"seribu"+(n>1e3?" "+t(n-1e3):"");
+    if(n<1e6)return t(Math.floor(n/1e3))+" ribu"+(n%1e3?" "+t(n%1e3):"");
+    if(n<1e9)return t(Math.floor(n/1e6))+" juta"+(n%1e6?" "+t(n%1e6):"");
+    if(n<1e12)return t(Math.floor(n/1e9))+" miliar"+(n%1e9?" "+t(n%1e9):"");
+    return t(Math.floor(n/1e12))+" triliun"+(n%1e12?" "+t(n%1e12):"");
+  };
+  return t(n);
+}
+function waNumber(raw){let d=String(raw).replace(/\D/g,"");if(d.startsWith("0"))d="62"+d.slice(1);else if(d.startsWith("8"))d="62"+d;return d}
+
+/* ---------- navigation & year ---------- */
+$("nav").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));
+});
+function yearList(){
+  const set=new Set([db.year,new Date().getFullYear(),new Date().getFullYear()+1]);
+  Object.keys(db.tarif).forEach(y=>set.add(+y));
+  db.payments.forEach(p=>set.add(p.year));
+  return [...set].sort();
+}
+function renderYears(){
+  $("yearSel").innerHTML=yearList().map(y=>`<option ${y===db.year?"selected":""}>${y}</option>`).join("");
+}
+$("yearSel").addEventListener("change",e=>{db.year=+e.target.value;save();renderAll();$("pYear").value=db.year;calcInfo()});
+
+/* ---------- rendering ---------- */
+function renderStats(){
+  const pays=db.payments.filter(p=>p.year===db.year);
+  const inc=pays.reduce((s,p)=>s+p.amount,0);
+  const ops=inc*pct(), net=inc-ops;
+  const exp=db.expenses.filter(e=>e.date.slice(0,4)==String(db.year)||true).reduce((s,e)=>s+e.amount,0);
+  const saldo=ops-exp;
+  $("stats").innerHTML=
+   `<div class="stat"><small>Total uang masuk</small><b>${rp(inc)}</b></div>`+
+   `<div class="stat ops"><small>Dana operasional (${db.settings.pct}%)</small><b>${rp(ops)}</b></div>`+
+   `<div class="stat net"><small>Pemasukan bersih Anda (${100-db.settings.pct}%)</small><b>${rp(net)}</b></div>`+
+   `<div class="stat"><small>Total pengeluaran</small><b>${rp(exp)}</b></div>`+
+   `<div class="stat"><small>Sisa dana operasional</small><b style="color:${saldo<0?"var(--bad)":"var(--navy)"}">${rp(saldo)}</b></div>`;
+  document.querySelectorAll(".yl").forEach(x=>x.textContent=db.year);
+  document.querySelectorAll(".pc").forEach(x=>x.textContent=db.settings.pct);
+}
+function renderRooms(){
+  const map={};
+  db.payments.filter(p=>p.year===db.year).forEach(p=>{
+    const k=roomKey(p);
+    if(!map[k])map[k]={room:p.room,type:p.type,name:p.name,total:p.total,paid:0};
+    map[k].paid+=p.amount;map[k].name=p.name;map[k].type=p.type;map[k].total=p.total;
+  });
+  const list=Object.values(map).sort((a,b)=>a.room.localeCompare(b.room,undefined,{numeric:true}));
+  $("rooms").innerHTML=list.length?list.map(r=>{
+    const sisa=r.total-r.paid;
+    return `<tr><td>${esc(r.room)}</td><td>${TIPE[r.type]}</td><td>${esc(r.name)}</td><td class="r">${rp(r.total)}</td><td class="r">${rp(r.paid)}</td><td class="r">${rp(sisa)}</td><td><span class="tag ${sisa<=0?"lunas":"dp"}">${sisa<=0?"Lunas":"Belum lunas"}</span></td></tr>`;
+  }).join(""):`<tr><td colspan="7" class="empty">Belum ada pembayaran untuk tahun ${db.year}. Catat pembayaran pertama di tab Pembayaran.</td></tr>`;
+}
+function renderPays(){
+  const list=db.payments.filter(p=>p.year===db.year).slice().sort((a,b)=>b.id-a.id);
+  $("payRows").innerHTML=list.length?list.map(p=>{
+    const ops=p.amount*pct();
+    return `<tr><td>${fmtDate(p.date)}</td><td>${esc(receiptNo(p))}</td><td>${esc(p.name)}</td><td>${esc(p.room)} (${TIPE[p.type]})</td><td><span class="tag ${p.kind==="DP"?"dp":"lunas"}">${p.kind}</span></td><td class="r">${rp(p.amount)}</td><td class="r">${rp(ops)}</td><td class="r">${rp(p.amount-ops)}</td><td><button class="btn sm" data-r="${p.id}">Kuitansi</button> <button class="btn sm del" data-d="${p.id}">Hapus</button></td></tr>`;
+  }).join(""):`<tr><td colspan="9" class="empty">Belum ada pembayaran tahun ${db.year}.</td></tr>`;
+}
+function renderExp(){
+  const list=db.expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $("expRows").innerHTML=list.length?list.map(e=>`<tr><td>${fmtDate(e.date)}</td><td>${esc(e.desc)}</td><td class="r">${rp(e.amount)}</td><td><button class="btn sm del" data-x="${e.id}">Hapus</button></td></tr>`).join(""):`<tr><td colspan="4" class="empty">Belum ada pengeluaran. Catat yang pertama di atas.</td></tr>`;
+}
+function renderTarif(){
+  const ys=Object.keys(db.tarif).sort();
+  $("tarifRows").innerHTML=ys.length?ys.map(y=>`<tr><td>${y}</td><td class="r">${rp(db.tarif[y].kipas)}</td><td class="r">${rp(db.tarif[y].ac)}</td><td><button class="btn sm alt" data-te="${y}">Ubah</button> <button class="btn sm del" data-td="${y}">Hapus</button></td></tr>`).join(""):`<tr><td colspan="4" class="empty">Belum ada tarif. Isi tarif tahun sewa di atas.</td></tr>`;
+}
+function renderSettings(){
+  const s=db.settings;
+  $("sKost").value=s.kost;$("sCity").value=s.city;$("sOwner").value=s.owner;$("sPct").value=s.pct;
+  $("signInfo").textContent=s.sign?"Tanda tangan sudah tersimpan dan akan tampil di kuitansi. Pilih file baru untuk menggantinya.":"Belum ada tanda tangan. Kuitansi akan memakai garis kosong untuk tanda tangan manual.";
+}
+function renderAll(){renderYears();renderStats();renderRooms();renderPays();renderExp();renderTarif()}
+
+/* ---------- payment form ---------- */
+function calcInfo(){
+  const room=$("pRoom").value.trim(),year=+$("pYear").value,type=$("pType").value;
+  const info=$("pInfo");info.className="info";
+  if(!year){info.textContent="Isi tahun sewa.";return null}
+  const total=tarifOf(year,type);
+  if(!total){info.className="info err";info.textContent=`Tarif kamar ${TIPE[type]} tahun ${year} belum diisi atau Rp 0. Atur di tab Tarif & Pengaturan.`;return null}
+  const paid=room?paidTotal(room,year):0, sisa=total-paid;
+  info.textContent=`Tarif ${TIPE[type]} ${year}: ${rp(total)}. Sudah dibayar: ${rp(paid)}. Sisa: ${rp(sisa)}.`+(sisa<=0?" Kamar ini sudah lunas.":"");
+  return{total,paid,sisa};
+}
+function autofill(){
+  const room=$("pRoom").value.trim(),year=+$("pYear").value;
+  if(!room||!year)return;
+  const prev=db.payments.filter(p=>p.room.toLowerCase()===room.toLowerCase()&&p.year===year).sort((a,b)=>b.id-a.id)[0];
+  if(prev){$("pName").value=prev.name;$("pWa").value=prev.wa;$("pType").value=prev.type;$("pKind").value="Pelunasan";
+    const c=calcInfo();if(c)$("pAmt").value=Math.max(c.sisa,0)||""}
+  else $("pKind").value="DP";
+}
+["pRoom","pYear"].forEach(i=>$(i).addEventListener("change",()=>{autofill();calcInfo()}));
+["pType"].forEach(i=>$(i).addEventListener("change",calcInfo));
+$("pKind").addEventListener("change",()=>{
+  const c=calcInfo();if(!c)return;
+  if($("pKind").value==="Pelunasan")$("pAmt").value=Math.max(c.sisa,0)||"";
+  else $("pAmt").value=Math.round(c.sisa/2/1000)*1000;
+});
+$("payForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const c=calcInfo();const info=$("pInfo");
+  if(!c){return}
+  const amount=Number($("pAmt").value);
+  if(c.sisa<=0){info.className="info err";info.textContent="Kamar ini sudah lunas, tidak ada sisa yang bisa dibayar.";return}
+  if(amount>c.sisa){info.className="info err";info.textContent=`Jumlah melebihi sisa pembayaran (${rp(c.sisa)}).`;return}
+  const p={id:Date.now(),name:$("pName").value.trim(),wa:$("pWa").value.trim(),room:$("pRoom").value.trim(),type:$("pType").value,year:+$("pYear").value,kind:$("pKind").value,amount,date:$("pDate").value,total:c.total};
+  db.payments.push(p);db.year=p.year;save();renderAll();
+  toast("Pembayaran tersimpan. Dana operasional "+rp(amount*pct())+" sudah dipisahkan.");
+  $("payForm").reset();$("pYear").value=db.year;$("pDate").value=today();calcInfo();
+  openReceipt(p);
+});
+$("payRows").addEventListener("click",e=>{
+  const r=e.target.closest("[data-r]"),d=e.target.closest("[data-d]");
+  if(r)openReceipt(db.payments.find(p=>p.id==r.dataset.r));
+  if(d&&confirm("Hapus pembayaran ini? Total uang masuk dan dana operasional ikut berubah.")){db.payments=db.payments.filter(p=>p.id!=d.dataset.d);save();renderAll();calcInfo()}
+});
+
+/* ---------- expenses ---------- */
+$("expForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  db.expenses.push({id:Date.now(),date:$("eDate").value,desc:$("eDesc").value.trim(),amount:Number($("eAmt").value)});
+  save();renderAll();$("expForm").reset();$("eDate").value=today();toast("Pengeluaran tersimpan");
+});
+$("expRows").addEventListener("click",e=>{
+  const x=e.target.closest("[data-x]");
+  if(x&&confirm("Hapus pengeluaran ini?")){db.expenses=db.expenses.filter(p=>p.id!=x.dataset.x);save();renderAll()}
+});
+
+/* ---------- tarif & settings ---------- */
+$("tarifForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const y=$("tYear").value;
+  db.tarif[y]={kipas:Number($("tKipas").value),ac:Number($("tAc").value)};
+  save();renderAll();toast("Tarif tahun "+y+" tersimpan");calcInfo();
+});
+$("tarifRows").addEventListener("click",e=>{
+  const te=e.target.closest("[data-te]"),td=e.target.closest("[data-td]");
+  if(te){const y=te.dataset.te;$("tYear").value=y;$("tKipas").value=db.tarif[y].kipas;$("tAc").value=db.tarif[y].ac;$("tYear").focus()}
+  if(td&&confirm("Hapus tarif tahun "+td.dataset.td+"? Pembayaran yang sudah dicatat tetap memakai tarif lamanya.")){delete db.tarif[td.dataset.td];save();renderAll()}
+});
+$("setForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  Object.assign(db.settings,{kost:$("sKost").value.trim(),city:$("sCity").value.trim(),owner:$("sOwner").value.trim(),pct:Number($("sPct").value)});
+  save();renderAll();toast("Pengaturan tersimpan");
+});
+$("sSign").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const w=Math.min(400,img.width),h=img.height*(w/img.width);
+      const c=document.createElement("canvas");c.width=w;c.height=h;
+      c.getContext("2d").drawImage(img,0,0,w,h);
+      db.settings.sign=c.toDataURL("image/png");save();renderSettings();toast("Tanda tangan tersimpan");
+    };img.src=fr.result;
+  };fr.readAsDataURL(f);
+});
+$("btnExport").addEventListener("click",()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));
+  a.download="cadangan-big-country-kost-"+today()+".json";a.click();
+});
+$("btnImport").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const fr=new FileReader();
+  fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d.settings||!d.payments)throw 0;
+    if(!confirm("Pulihkan data? Data saat ini akan diganti."))return;
+    db=Object.assign(defaults(),d);save();renderAll();renderSettings();toast("Data dipulihkan")}
+    catch(_){toast("File cadangan tidak valid")}};
+  fr.readAsText(f);
+});
+
+/* ---------- receipt ---------- */
+let current=null;
+function loadImg(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+async function drawReceipt(p){
+  const cv=$("cv"),g=cv.getContext("2d"),W=cv.width,H=cv.height,NAVY="#1f3a5f";
+  const before=paidBefore(p),sisa=p.total-before-p.amount;
+  const no=receiptNo(p);
+  g.clearRect(0,0,W,H);g.fillStyle="#fff";g.fillRect(0,0,W,H);
+  g.strokeStyle=NAVY;g.lineWidth=5;g.strokeRect(6,6,W-12,H-12);
+  g.lineWidth=2;g.strokeRect(16,16,W-32,H-32);
+  g.textBaseline="alphabetic";g.fillStyle=NAVY;
+  g.font="bold 46px Arial";g.textAlign="left";g.fillText(db.settings.kost.toUpperCase().replace(/^KOST KOST/,"KOST"),50,98);
+  g.font="bold 30px Arial";g.textAlign="right";g.fillText("KUITANSI",W-50,92);
+  g.font="20px Arial";g.fillStyle="#333";g.fillText("No: "+no,W-50,124);
+  g.fillStyle=NAVY;g.fillRect(50,150,W-100,3);
+  g.textAlign="left";g.fillStyle="#222";
+  const rows=[
+    ["Telah terima dari",p.name,false],
+    ["Untuk pembayaran",(p.kind==="DP"?"Uang Muka (DP)":"Pelunasan")+" sewa kamar kost",false],
+    ["",`Kamar ${p.room} (${TIPE[p.type]}), tahun ${p.year}`,false],
+    ["Total tarif sewa",rp(p.total),true]
+  ];
+  if(p.kind!=="DP"&&before>0)rows.push(["Pembayaran sebelumnya",rp(before),true]);
+  rows.push(["Sisa pembayaran",sisa<=0?"Rp 0 (LUNAS)":rp(sisa),true]);
+  rows.push(["Terbilang",terbilang(p.amount)+" rupiah",false,true]);
+  let y=215;
+  rows.forEach(([l,v,b,it])=>{
+    g.font="21px Arial";g.fillStyle="#222";g.fillText(l,50,y);
+    g.fillText(l?":":"",300,y);
+    g.font=(b?"bold ":"")+(it?"italic ":"")+"21px Arial";g.fillText(v,316,y);
+    y+=44;
+  });
+  // amount box
+  const by=y+8;
+  g.fillStyle="#e8edf6";g.fillRect(50,by,420,64);g.strokeStyle=NAVY;g.lineWidth=2;g.strokeRect(50,by,420,64);
+  g.fillStyle=NAVY;g.font="bold 36px Arial";g.fillText(rp(p.amount),70,by+45);
+  // signature
+  const sx=W-250;
+  g.fillStyle="#222";g.font="21px Arial";g.textAlign="center";
+  g.fillText(db.settings.city+", "+fmtDate(p.date),sx,by-10);
+  g.fillText("Pemilik / Pengelola Kost",sx,by+22);
+  const sig=await loadImg(db.settings.sign);
+  if(sig){const h=90,w=Math.min(sig.width*(h/sig.height),230);g.drawImage(sig,sx-w/2,by+36,w,h)}
+  g.strokeStyle="#222";g.lineWidth=2;g.beginPath();g.moveTo(sx-135,by+150);g.lineTo(sx+135,by+150);g.stroke();
+  g.fillText("("+db.settings.owner+")",sx,by+178);
+  g.textAlign="left";g.font="italic 18px Arial";g.fillStyle="#222";
+  g.fillText("Kuitansi ini merupakan bukti sah pembayaran.",50,H-40);
+}
+async function openReceipt(p){
+  if(!p)return;current=p;
+  await drawReceipt(p);
+  $("modal").classList.add("on");
+  $("waNote").textContent="Tombol WhatsApp membuka chat ke "+p.name+" ("+p.wa+"). Di HP, gambar kuitansi langsung terlampir; di komputer, gambar diunduh dulu lalu lampirkan manual ke chat.";
+}
+$("btnClose").addEventListener("click",()=>$("modal").classList.remove("on"));
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.remove("on")});
+function blobOf(){return new Promise(r=>$("cv").toBlob(r,"image/png"))}
+function fileName(){return "Kuitansi-"+receiptNo(current).replace(/\//g,"-")+".png"}
+$("btnDl").addEventListener("click",async()=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(await blobOf());a.download=fileName();a.click();
+});
+$("btnPrint").addEventListener("click",()=>window.print());
+$("btnWa").addEventListener("click",async()=>{
+  const p=current,blob=await blobOf();
+  const file=new File([blob],fileName(),{type:"image/png"});
+  const text=`Halo ${p.name}, berikut kuitansi ${p.kind==="DP"?"DP":"pelunasan"} sewa Kamar ${p.room} (${TIPE[p.type]}) tahun ${p.year} sebesar ${rp(p.amount)}. No: ${receiptNo(p)}. Terima kasih. - ${db.settings.kost}`;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],text});return}catch(err){if(err&&err.name==="AbortError")return}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fileName();a.click();
+  window.open("https://wa.me/"+waNumber(p.wa)+"?text="+encodeURIComponent(text),"_blank");
+  toast("Gambar kuitansi diunduh. Lampirkan ke chat WhatsApp yang terbuka.");
+});
+
+/* ---------- init ---------- */
+$("pYear").value=db.year;$("pDate").value=today();$("eDate").value=today();$("tYear").value=db.year;
+renderAll();renderSettings();calcInfo();
+})();
+</script>
+</body>
+</html>
